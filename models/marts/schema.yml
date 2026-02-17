@@ -1,0 +1,58 @@
+version: 2
+
+models:
+  - name: dim_customers
+    description: Customer dimension with lifetime metrics and segmentation
+    columns:
+      - name: customer_id
+        description: Primary key
+        tests:
+          - unique
+          - not_null
+      - name: lifetime_value
+        description: Total amount customer has spent
+        tests:
+          - not_null
+      - name: customer_segment
+        description: Customer classification based on order history
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['No Orders', 'One-Time', 'Regular', 'VIP']
+
+  - name: fct_orders
+    description: Order facts with enriched customer and payment data
+    columns:
+      - name: order_id
+        description: Primary key
+        tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: Foreign key to dim_customers
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_customers')
+              field: customer_id
+      - name: order_amount
+        description: Total payment amount for this order
+
+  - name: customer_cohorts
+    description: Monthly customer cohort analysis with retention and value metrics
+    columns:
+      - name: cohort_month
+        description: Month when customers in this cohort signed up
+        tests:
+          - unique
+          - not_null
+      - name: customers_in_cohort
+        description: Total customers who signed up in this month
+
+  - name: payment_method_analysis
+    description: Summary of payment methods usage and revenue distribution
+
+  - name: daily_revenue
+    description: Daily revenue metrics - incremental model for performance
+    config:
+      materialized: incremental

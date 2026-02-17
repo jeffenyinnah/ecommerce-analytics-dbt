@@ -1,0 +1,63 @@
+version: 2
+
+models:
+  - name: stg_customers
+    description: Staging table for customer data from raw source
+    columns:
+      - name: customer_id
+        description: Primary key for customers
+        tests:
+          - unique
+          - not_null
+      - name: email
+        description: Customer email address
+        tests:
+          - unique
+          - not_null
+      - name: signup_date
+        description: Date when customer signed up
+
+  - name: stg_orders
+    description: Staging table for order data from raw source
+    columns:
+      - name: order_id
+        description: Primary key for orders
+        tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: Foreign key to customers
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_customers')
+              field: customer_id
+      - name: order_date
+        description: Date when order was placed
+      - name: status
+        description: Current status of the order
+        tests:
+          - accepted_values:
+              values: ['completed', 'shipped', 'returned']
+
+  - name: stg_payments
+    description: Staging table for payment data from raw source
+    columns:
+      - name: payment_id
+        description: Primary key for payments
+        tests:
+          - unique
+          - not_null
+      - name: order_id
+        description: Foreign key to orders
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_orders')
+              field: order_id
+      - name: amount
+        description: Payment amount in dollars
+        tests:
+          - not_null
+      - name: payment_method
+        description: Method used for payment
